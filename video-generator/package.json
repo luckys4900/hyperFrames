@@ -1,0 +1,52 @@
+{
+  "name": "video-generator",
+  "version": "1.0.0",
+  "description": "My Remotion video",
+  "repository": {},
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@remotion/cli": "4.0.457",
+    "@remotion/media-utils": "^4.0.457",
+    "@remotion/tailwind-v4": "4.0.457",
+    "dotenv": "^16.5.0",
+    "google-auth-library": "^10.6.2",
+    "google-spreadsheet": "^5.2.0",
+    "p-limit": "^4.0.0",
+    "papaparse": "5.5.2",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.457",
+    "tailwindcss": "4.0.0"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.457",
+    "@types/papaparse": "^5.5.2",
+    "@types/react": "19.2.7",
+    "@types/web": "0.0.166",
+    "eslint": "9.19.0",
+    "prettier": "3.8.1",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc",
+    "check": "tsx src/scripts/check-prerequisites.ts",
+    "batch": "tsx src/scripts/batch-render.ts",
+    "tts": "tsx src/scripts/edge-tts-wrapper.ts",
+    "tts:openai": "tsx src/scripts/generate-speech.ts",
+    "captions": "tsx src/scripts/generate-captions.ts",
+    "fetch": "tsx src/scripts/fetch-audio.ts",
+    "script": "tsx src/scripts/generate-script-llm.ts",
+    "transcribe": "tsx src/scripts/transcribe-local.ts",
+    "transcribe:openai": "tsx src/scripts/download-and-transcribe.ts",
+    "summarize": "tsx src/scripts/summarize-transcript.ts",
+    "url": "tsx src/scripts/url-pipeline.ts"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

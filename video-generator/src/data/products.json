@@ -1,0 +1,25 @@
+[
+	{
+		"id": "p01",
+		"title": "ハイパーフレームズ Pro",
+		"description": "データ駆動で数十本単位の動画を自動生成。Remotion とバッチ処理の土台になります。",
+		"ttsText": "データを入れるだけで数十本、商品紹介動画が自動で作れます。",
+		"price": "¥9,800（税込）",
+		"imageUrl": "https://picsum.photos/seed/pro/800/900"
+	},
+	{
+		"id": "p02",
+		"title": "キュレーション lite",
+		"description": "テンプレ差し替えだけでSKUごとの商品紹介動画を量産できる軽量プランです。",
+		"price": "¥4,200（税込）",
+		"imageUrl": "https://picsum.photos/seed/lite/800/900",
+		"templateId": "b"
+	},
+	{
+		"id": "p03",
+		"title": "ブランド OV",
+		"description": "縦1080×1920向けに最適化。OGP用の短尺クリップも同じデータから吐き出せます。",
+		"price": "¥12,000（税込）",
+		"imageUrl": "https://picsum.photos/seed/brand/800/900"
+	}
+]

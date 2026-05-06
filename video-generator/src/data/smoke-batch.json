@@ -1,0 +1,9 @@
+[
+	{
+		"id": "batch-smoke",
+		"title": "バッチ 1件",
+		"description": "バッチ処理の確認用単体データです。",
+		"price": "¥1",
+		"imageUrl": "https://picsum.photos/seed/batchSmoke/640/720"
+	}
+]

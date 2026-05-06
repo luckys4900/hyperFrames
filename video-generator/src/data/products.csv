@@ -1,0 +1,3 @@
+id,title,description,price,imageUrl
+csv01,CSV デモ A,CSV からも同じテンプレでレンダリングできます。,¥3,300,https://picsum.photos/seed/csvA/800/900
+csv02,CSV デモ B,ヘッダ行必須。カンマを含む項目は現状エスケープ非対応のシンプル形式です。,¥3,900,https://picsum.photos/seed/csvB/800/900

@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore rendered outputs and bundles.
+out
+output
+public/audio-cache/*.mp3
+public/audio-cache/*.captions.json
+!public/audio-cache/.gitkeep
+
+tmp/

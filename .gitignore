@@ -1,0 +1,10 @@
+# OS / エディタ
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+
+# シークレット（各サブプロジェクトの .gitignore と併用）
+.env
+.env.*
+!.env.example
