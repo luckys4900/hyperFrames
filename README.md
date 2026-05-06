@@ -2,6 +2,19 @@
 
 横型動画（Remotion）生成パイプライン。`video-generator` に本体があります。
 
+**GitHub:** [github.com/luckys4900/hyperFrames](https://github.com/luckys4900/hyperFrames)（公開リポジトリ）
+
+```bash
+git clone https://github.com/luckys4900/hyperFrames.git
+```
+
+マイルストーンタグ（この時点のソースに戻すとき）: `v1.0.0-phases-a-d`
+
+```bash
+git fetch --tags
+git checkout v1.0.0-phases-a-d
+```
+
 ## 構成
 
 - `SPEC.md` / `PROJECT_PLAN.md` — 仕様・計画
