@@ -42,6 +42,7 @@ import {
 import {loadProducts} from "./lib/load-products";
 import {fetchPublishCopyFromOpenAi} from "./lib/openai-social-metadata";
 import {synthesizeOpenAiSpeech} from "./lib/openai-tts";
+import {generatePseudoCaptionCues} from "./lib/pseudo-captions";
 import {transcribeAudioToCaptionCues} from "./lib/whisper-openai";
 
 function shouldSkipTts(argv: string[]): boolean {
@@ -89,6 +90,25 @@ function shouldSkipMetadata(argv: string[]): boolean {
 		}
 	}
 	return false;
+}
+
+type CaptionProvider = "openai" | "pseudo";
+
+function resolveCaptionProvider(argv: string[]): CaptionProvider {
+	const raw =
+		cliOptionValue(argv, ["--caption-provider"]) ??
+		process.env.CAPTION_PROVIDER ??
+		"openai";
+	const provider = raw.trim().toLowerCase();
+	if (provider === "pseudo") {
+		return "pseudo";
+	}
+	if (provider === "openai" || provider === "whisper") {
+		return "openai";
+	}
+	throw new Error(
+		`--caption-provider は openai または pseudo を指定してください: ${raw}`,
+	);
 }
 
 function positionalArgs(argv: string[]): string[] {
@@ -229,6 +249,7 @@ async function main(): Promise<void> {
 	const skipTts = shouldSkipTts(argv);
 	const skipCaptions = shouldSkipCaptions(argv);
 	const skipMetadata = shouldSkipMetadata(argv);
+	const captionProvider = resolveCaptionProvider(argv);
 	const forceRecaption = argv.includes("--force-recaption");
 	const concurrency = parseConcurrency(argv);
 	const npxRetriesHeavy = concurrency > 1 ? 3 : 2;
@@ -372,7 +393,14 @@ async function main(): Promise<void> {
 
 		let captionCues: CaptionCue[] | undefined;
 
-		if (!skipCaptions && fs.existsSync(audioPath)) {
+		if (!skipCaptions && captionProvider === "pseudo") {
+			const text = narrationTextForTts(product);
+			const pseudoCaptionCues = generatePseudoCaptionCues(text);
+			captionCues = pseudoCaptionCues;
+			console.log(
+				`[${metaLabel}] 疑似字幕: ttsText/description から生成 (${pseudoCaptionCues.length} cues)`,
+			);
+		} else if (!skipCaptions && fs.existsSync(audioPath)) {
 			try {
 				const language = process.env.OPENAI_WHISPER_LANGUAGE ?? "ja";
 				if (fs.existsSync(captionJsonPath) && !forceRecaption) {
