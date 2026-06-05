@@ -84,9 +84,21 @@ export const TemplateB = ({props, motion}: TemplateVisualProps) => {
 					className="inline-block rounded-full bg-gradient-to-r from-pink-500 via-violet-500 to-cyan-400 px-5 py-2 text-sm font-black uppercase tracking-[0.2em] text-white shadow-lg"
 					style={{opacity: motion.hookTitleOpacity, transform: "scale(1.02)"}}
 				>
-					NEW DROP
+					{props.topLeftBadge ?? "NEW DROP"}
 				</div>
 			</div>
+			{props.bottomRightBadge ? (
+				<div className="absolute bottom-52 right-8 z-20 max-w-[44%] rounded-2xl border-2 border-cyan-300/75 bg-fuchsia-950/65 px-4 py-3 text-right text-lg font-black leading-tight text-cyan-100 shadow-[0_0_26px_rgba(34,211,238,.45)] backdrop-blur-md">
+					{props.bottomRightBadge}
+				</div>
+			) : null}
+			{props.ctaText ? (
+				<div className="absolute inset-x-8 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 flex justify-center">
+					<div className="max-w-[86%] rounded-full border border-cyan-300/35 bg-black/45 px-5 py-2 text-center text-base font-black leading-tight text-white/90 shadow-[0_0_20px_rgba(217,70,239,.35)] backdrop-blur-md">
+						{props.ctaText}
+					</div>
+				</div>
+			) : null}
 			<div
 				className="box-border w-full px-9 pt-[calc(5rem+env(safe-area-inset-top))]"
 				style={{

@@ -36,6 +36,18 @@ export function productFromFlatFields(row: Record<string, unknown>): Product {
 			row.ttsText !== undefined && row.ttsText !== null
 				? String(row.ttsText).trim() || undefined
 				: undefined,
+		topLeftBadge:
+			row.topLeftBadge !== undefined && row.topLeftBadge !== null
+				? String(row.topLeftBadge).trim() || undefined
+				: undefined,
+		bottomRightBadge:
+			row.bottomRightBadge !== undefined && row.bottomRightBadge !== null
+				? String(row.bottomRightBadge).trim() || undefined
+				: undefined,
+		ctaText:
+			row.ctaText !== undefined && row.ctaText !== null
+				? String(row.ctaText).trim() || undefined
+				: undefined,
 		templateId:
 			templateRaw !== undefined && templateRaw !== null
 				? String(templateRaw).trim() || undefined

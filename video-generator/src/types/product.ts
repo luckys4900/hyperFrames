@@ -17,6 +17,9 @@ export type Product = {
 	imageUrl: string;
 	/** If set, OpenAI TTS uses this instead of `description`. */
 	ttsText?: string | undefined;
+	topLeftBadge?: string | undefined;
+	bottomRightBadge?: string | undefined;
+	ctaText?: string | undefined;
 	/** 未指定時はバッチですべてのテンプレート（a/b）で出力。a = シンプル、b = ポップ。simple/pop でも可 */
 	templateId?: string | undefined;
 };

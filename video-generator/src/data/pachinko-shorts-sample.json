@@ -1,0 +1,38 @@
+[
+	{
+		"id": "pachi01",
+		"title": "地獄少女覚醒チャレンジでまさかの神展開",
+		"description": "通常時から一気に空気が変わる瞬間を切り抜き。保留変化、先読み、リーチ後の違和感までテンポよく見せるShorts用サンプルです。",
+		"price": "この先、閻魔あいまで届くか？",
+		"topLeftBadge": "実践切り抜き",
+		"bottomRightBadge": "残り保留勝負",
+		"ctaText": "続きはコメントで予想",
+		"imageUrl": "https://picsum.photos/seed/pachi-hellgirl/800/900",
+		"ttsText": "地獄少女の覚醒チャレンジで、まさかの神展開。ここから閻魔あいまで届くのか、最後まで注目です。",
+		"templateId": "a"
+	},
+	{
+		"id": "pachi02",
+		"title": "スマスロ北斗で設定6挙動っぽい初当たり連打",
+		"description": "朝イチから初当たりが軽すぎる展開。小役の落ち方、モード移行、AT後の挙動まで、実践切り抜き風にまとめた検証データです。",
+		"price": "設定6挙動!? これは粘るしかない",
+		"topLeftBadge": "朝イチ検証",
+		"bottomRightBadge": "高設定示唆!?",
+		"ctaText": "あなたなら続行？",
+		"imageUrl": "https://picsum.photos/seed/pachi-hokuto/800/900",
+		"ttsText": "スマスロ北斗で初当たりが軽すぎる展開。これは設定六挙動なのか、粘る価値ありの実践切り抜きです。",
+		"templateId": "b"
+	},
+	{
+		"id": "pachi03",
+		"title": "ラッキートリガー突入目前で最後の一回転が熱すぎた",
+		"description": "残り保留で空気が変わる、Shorts向けの煽り強めサンプル。盤面演出の山場とコメント欄で盛り上がりやすい引きを想定しています。",
+		"price": "LT突入!! ここから一撃で捲れるか",
+		"topLeftBadge": "激熱ラスト",
+		"bottomRightBadge": "LT目前",
+		"ctaText": "最後まで見て",
+		"imageUrl": "https://picsum.photos/seed/pachi-lucky-trigger/800/900",
+		"ttsText": "ラッキートリガー突入目前、最後の一回転が熱すぎました。ここから一撃で捲れるか、勝負どころです。",
+		"templateId": "b"
+	}
+]
