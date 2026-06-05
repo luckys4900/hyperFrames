@@ -15,6 +15,23 @@ export type TemplateVisualProps = {
 
 export const TemplateA = ({props, motion}: TemplateVisualProps) => (
 	<>
+		{props.topLeftBadge ? (
+			<div className="absolute left-8 top-[calc(1.5rem+env(safe-area-inset-top))] z-20 rounded-full border border-white/15 bg-white/12 px-4 py-2 text-sm font-bold tracking-[0.08em] text-white shadow-lg backdrop-blur-md">
+				{props.topLeftBadge}
+			</div>
+		) : null}
+		{props.bottomRightBadge ? (
+			<div className="absolute bottom-48 right-8 z-20 max-w-[42%] rounded-2xl border border-amber-300/70 bg-black/55 px-4 py-3 text-right text-lg font-black leading-tight text-amber-200 shadow-xl backdrop-blur-md">
+				{props.bottomRightBadge}
+			</div>
+		) : null}
+		{props.ctaText ? (
+			<div className="absolute inset-x-8 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 flex justify-center">
+				<div className="max-w-[86%] rounded-full border border-white/15 bg-black/45 px-5 py-2 text-center text-base font-bold leading-tight text-white/90 shadow-lg backdrop-blur-md">
+					{props.ctaText}
+				</div>
+			</div>
+		) : null}
 		<TitleCard
 			title={props.title}
 			opacity={motion.hookTitleOpacity}

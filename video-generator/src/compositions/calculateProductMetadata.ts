@@ -20,6 +20,11 @@ export const calculateProductVideoMetadata: CalculateMetadataFunction<ProductInp
 		const fps = PRODUCT_VIDEO_FPS;
 		const rel = audioPublicRelativePath(props.id);
 		const hasVoiceover = props.hasVoiceover ?? !!props.audioAbsPath;
+		const captionEndSec =
+			props.captionCues?.reduce(
+				(max, cue) => Math.max(max, Number.isFinite(cue.endSec) ? cue.endSec : 0),
+				0,
+			) ?? 0;
 
 		let audioSec = PRODUCT_VIDEO_FALLBACK_DURATION_FRAMES / fps;
 		if (hasVoiceover) {
@@ -40,6 +45,7 @@ export const calculateProductVideoMetadata: CalculateMetadataFunction<ProductInp
 		let durationInFrames = Math.max(
 			PRODUCT_VIDEO_MIN_DURATION_FRAMES,
 			delayFrames + voiceFrames + outroFrames,
+			delayFrames + Math.ceil(captionEndSec * fps) + outroFrames,
 		);
 
 		if (!hasVoiceover) {

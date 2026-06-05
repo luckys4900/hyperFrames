@@ -41,7 +41,8 @@ import {
 } from "./lib/load-products-from-sheet";
 import {loadProducts} from "./lib/load-products";
 import {fetchPublishCopyFromOpenAi} from "./lib/openai-social-metadata";
-import {synthesizeOpenAiSpeech} from "./lib/openai-tts";
+import {generatePseudoCaptionCues} from "./lib/pseudo-captions";
+import {resolveTtsProvider, synthesizeSpeech} from "./lib/tts-provider";
 import {transcribeAudioToCaptionCues} from "./lib/whisper-openai";
 
 function shouldSkipTts(argv: string[]): boolean {
@@ -91,8 +92,39 @@ function shouldSkipMetadata(argv: string[]): boolean {
 	return false;
 }
 
+type CaptionProvider = "openai" | "pseudo";
+
+function resolveCaptionProvider(argv: string[]): CaptionProvider {
+	const raw =
+		cliOptionValue(argv, ["--caption-provider"]) ??
+		process.env.CAPTION_PROVIDER ??
+		"openai";
+	const provider = raw.trim().toLowerCase();
+	if (provider === "pseudo") {
+		return "pseudo";
+	}
+	if (provider === "openai" || provider === "whisper") {
+		return "openai";
+	}
+	throw new Error(
+		`--caption-provider は openai または pseudo を指定してください: ${raw}`,
+	);
+}
+
 function positionalArgs(argv: string[]): string[] {
-	return argv.filter((a) => !a.startsWith("--"));
+	const args: string[] = [];
+	for (let i = 0; i < argv.length; i++) {
+		const current = argv[i];
+		const prev = argv[i - 1];
+		if (!current || current.startsWith("--")) {
+			continue;
+		}
+		if (prev && prev.startsWith("--") && !prev.includes("=")) {
+			continue;
+		}
+		args.push(current);
+	}
+	return args;
 }
 
 /** `--flag value` または `--flag=value` の値を取得（Sheet 用オプション）。 */
@@ -229,6 +261,8 @@ async function main(): Promise<void> {
 	const skipTts = shouldSkipTts(argv);
 	const skipCaptions = shouldSkipCaptions(argv);
 	const skipMetadata = shouldSkipMetadata(argv);
+	const captionProvider = resolveCaptionProvider(argv);
+	const ttsProvider = resolveTtsProvider(cliOptionValue(argv, ["--tts-provider"]));
 	const forceRecaption = argv.includes("--force-recaption");
 	const concurrency = parseConcurrency(argv);
 	const npxRetriesHeavy = concurrency > 1 ? 3 : 2;
@@ -242,6 +276,7 @@ async function main(): Promise<void> {
 	const sheetTitleRaw = cliOptionValue(argv, ["--sheet-name", "--sheet-tab"]);
 	const sheetTitle = sheetTitleRaw?.trim() || undefined;
 	const sheetIfChanged = shouldSheetIfChanged(argv);
+	const idFilter = cliOptionValue(argv, ["--id"])?.trim();
 	const firstPositional = positional[0];
 
 	if (sheetId && firstPositional !== undefined) {
@@ -294,6 +329,17 @@ async function main(): Promise<void> {
 		dataSourceLabel = dataPath;
 	}
 
+	if (idFilter) {
+		const before = products.length;
+		products = products.filter((product) => product.id === idFilter);
+		if (products.length === 0) {
+			throw new Error(
+				`--id ${idFilter} に一致する商品がありません（元データ ${before} 件）。`,
+			);
+		}
+		dataSourceLabel = `${dataSourceLabel} / id=${idFilter}`;
+	}
+
 	if (products.length === 0) {
 		throw new Error("レンダリング対象のレコードがありません。");
 	}
@@ -321,7 +367,8 @@ async function main(): Promise<void> {
 	const toCliPath = (filePath: string) =>
 		path.relative(projectRoot, filePath).split(path.sep).join("/");
 
-	const apiKey = process.env.OPENAI_API_KEY;
+	const openAiApiKey = process.env.OPENAI_API_KEY;
+	const apiKey = ttsProvider === "voicevox" ? "voicevox" : openAiApiKey;
 
 	const {default: pLimit} = await import("p-limit");
 	const renderLimit = pLimit(concurrency);
@@ -355,11 +402,13 @@ async function main(): Promise<void> {
 			}
 			const text = narrationTextForTts(product);
 			const audioOut = audioAbsolutePublicPath(projectRoot, product.id);
-			console.log(`[${metaLabel}] TTS (OpenAI) 生成 → ${audioOut}`);
-			await synthesizeOpenAiSpeech({
+			console.log(`[${metaLabel}] TTS (${ttsProvider}) 生成 → ${audioOut}`);
+			await synthesizeSpeech({
+				provider: ttsProvider,
 				apiKey,
 				text,
 				outPath: audioOut,
+				projectRoot,
 			});
 		} else {
 			console.warn(
@@ -372,7 +421,14 @@ async function main(): Promise<void> {
 
 		let captionCues: CaptionCue[] | undefined;
 
-		if (!skipCaptions && fs.existsSync(audioPath)) {
+		if (!skipCaptions && captionProvider === "pseudo") {
+			const text = narrationTextForTts(product);
+			const pseudoCaptionCues = generatePseudoCaptionCues(text);
+			captionCues = pseudoCaptionCues;
+			console.log(
+				`[${metaLabel}] 疑似字幕: ttsText/description から生成 (${pseudoCaptionCues.length} cues)`,
+			);
+		} else if (!skipCaptions && fs.existsSync(audioPath)) {
 			try {
 				const language = process.env.OPENAI_WHISPER_LANGUAGE ?? "ja";
 				if (fs.existsSync(captionJsonPath) && !forceRecaption) {
@@ -380,10 +436,10 @@ async function main(): Promise<void> {
 					console.log(
 						`[${metaLabel}] 字幕: キャッシュ読込 (${captionCues.length} cues)`,
 					);
-				} else if (apiKey) {
+				} else if (openAiApiKey) {
 					console.log(`[${metaLabel}] Whisper 字幕生成中…`);
 					captionCues = await transcribeAudioToCaptionCues({
-						apiKey,
+						apiKey: openAiApiKey,
 						audioPath,
 						language,
 					});
@@ -507,10 +563,10 @@ async function main(): Promise<void> {
 
 			let captions: string[] = [];
 			let hashtags: string[] = [];
-			if (apiKey) {
+			if (openAiApiKey) {
 				try {
 					const pack = await fetchPublishCopyFromOpenAi({
-						apiKey,
+						apiKey: openAiApiKey,
 						product,
 						maxRetries: 2,
 					});

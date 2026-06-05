@@ -10,7 +10,7 @@ import * as path from "node:path";
 import {audioAbsolutePublicPath} from "../lib/audioPath";
 import {narrationTextForTts} from "../types/product";
 import {findProductById, loadProducts} from "./lib/load-products";
-import {synthesizeOpenAiSpeech} from "./lib/openai-tts";
+import {resolveTtsProvider, synthesizeSpeech} from "./lib/tts-provider";
 
 function readArgFlag(name: string): string | undefined {
 	const prefix = `${name}=`;
@@ -39,7 +39,9 @@ async function main(): Promise<void> {
 		dataArg ?? path.join(projectRoot, "src", "data", "products.json"),
 	);
 
-	const apiKey = process.env.OPENAI_API_KEY;
+	const ttsProvider = resolveTtsProvider(readArgFlag("--tts-provider"));
+	const apiKey =
+		ttsProvider === "voicevox" ? "voicevox" : process.env.OPENAI_API_KEY;
 	if (!apiKey) {
 		throw new Error("OPENAI_API_KEY が未設定です。");
 	}
@@ -55,7 +57,13 @@ async function main(): Promise<void> {
 
 	console.log(`TTS (${product.id}): "${text.slice(0, 80)}..." → ${out}`);
 
-	await synthesizeOpenAiSpeech({apiKey, text, outPath: out});
+	await synthesizeSpeech({
+		provider: ttsProvider,
+		apiKey,
+		text,
+		outPath: out,
+		projectRoot,
+	});
 	console.log("完了");
 }
 

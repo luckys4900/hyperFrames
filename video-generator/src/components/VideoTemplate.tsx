@@ -21,6 +21,8 @@ export const VideoTemplate = (props: ProductVideoProps) => {
 	const motion = computeProductMotion(frame, fps, vm);
 	const relAudio = audioPublicRelativePath(props.id);
 	const isPop = props.templateId === "b";
+	const captionCues = props.captionCues ?? [];
+	const hasCaptionCues = captionCues.length > 0;
 
 	const shell = isPop
 		? "bg-gradient-to-b from-fuchsia-950 via-purple-950 to-neutral-950 text-white"
@@ -34,15 +36,15 @@ export const VideoTemplate = (props: ProductVideoProps) => {
 				<TemplateA motion={motion} props={props} />
 			)}
 
-			{vm.enabled ? (
+			{vm.enabled && props.hasVoiceover !== false ? (
 				<Sequence from={vm.delayFrames} layout="none">
 					<Audio src={staticFile(relAudio)} />
 				</Sequence>
 			) : null}
 
-			{vm.enabled && props.captionCues && props.captionCues.length > 0 ? (
+			{hasCaptionCues ? (
 				<SubtitleTelop
-					cues={props.captionCues}
+					cues={captionCues}
 					narrationStartFrame={motion.narrationStart}
 					fps={fps}
 				/>
